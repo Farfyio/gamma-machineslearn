@@ -7,6 +7,7 @@ from sklearn.model_selection import train_test_split
 
 #from experimental_validation import X_pure_train
 from gamma_machineslearn import AnomalyDetectionExperiment
+from gamma_machineslearn import SupervisedAnomalyDetectionExperiment
 from gamma_machineslearn.visualization import save_confusion_matrix, save_prediction_results
 from gamma_machineslearn.data import load_csv, load_spectra_directory
 
@@ -17,7 +18,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     "-m",
     "--model",
     default="one_class_svm",
-    choices=["one_class_svm", "isolation_forest", "sgd_one_class_svm"],
+    choices=["one_class_svm", "isolation_forest", "sgd_one_class_svm", "xgboost"],
     help="Anomaly detection model to run"
 )
     parser.add_argument(
