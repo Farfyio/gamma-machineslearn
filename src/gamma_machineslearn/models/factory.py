@@ -16,7 +16,7 @@ from .SGD_one_class_svm import sgd_one_class_svm_factory
 
 #Supervsied models are imported here
 from .XGBoost import xgboost_factory
-
+from .logistic_regression import logistic_regression_factory
 
 '''
 The ModelFactory class, storesa dictionary of model names
@@ -36,6 +36,7 @@ class ModelFactory:
             self.register("sgd_one_class_svm", sgd_one_class_svm_factory)
             #Supervised models are registered here
             self.register("xgboost", xgboost_factory)
+            self.register("logistic_regression", logistic_regression_factory)
 
         #the register functionaddsa  model to the registry dicitonary
     def register(self, name: str, builder: EstimatorFactory) -> None:
