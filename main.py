@@ -82,68 +82,68 @@ def main(argv: Optional[list[str]] = None) -> int:
         else:
 
 
-        #Sepeerate the two sides
-        pure_spectra = X[y == 1]
-        impure_spectra = X[y == -1]
+            #Sepeerate the two sides
+            pure_spectra = X[y == 1]
+            impure_spectra = X[y == -1]
 
-        pure_paths = data_names[y == 1]
-        impure_paths = data_names[y == -1]
-        #Split the pure psectra into a 80-20 split for the training and testing
-        X_pure_train, X_pure_test, _, pure_paths_test = train_test_split(
-            pure_spectra,
-            pure_paths,
-            test_size = 0.2,
-            random_state = args.seed,
-            shuffle = True
-        )
-        #The prue and imprue spectra are split into a 80-20 split for the training and testing
-        # X_impure_train, X_impure_test, _, impure_paths_test = train_test_split(
-        #             impure_spectra,
-        #             impure_paths,
-        #             test_size = 0.2,
-        #             random_state = args.seed,
-        #             shuffle = True
-        #         )
-
-
-        X_impure_test = impure_spectra
-        impure_paths_test = impure_paths
+            pure_paths = data_names[y == 1]
+            impure_paths = data_names[y == -1]
+            #Split the pure psectra into a 80-20 split for the training and testing
+            X_pure_train, X_pure_test, _, pure_paths_test = train_test_split(
+                pure_spectra,
+                pure_paths,
+                test_size = 0.2,
+                random_state = args.seed,
+                shuffle = True
+            )
+            #The prue and imprue spectra are split into a 80-20 split for the training and testing
+            # X_impure_train, X_impure_test, _, impure_paths_test = train_test_split(
+            #             impure_spectra,
+            #             impure_paths,
+            #             test_size = 0.2,
+            #             random_state = args.seed,
+            #             shuffle = True
+            #         )
 
 
-        X_train = X_pure_train
-        
-        X_test = np.vstack((X_pure_test, 
-                            X_impure_test
-                            ))
-        y_test = np.concatenate((
-            np.ones(len(X_pure_test), dtype=int),
-            -np.ones(len(X_impure_test), dtype=int)
-                                 ))
-        test_paths = np.concatenate((pure_paths_test,
-                                      impure_paths_test
-                                      ))
-
-        #Shuffles the test set so it is not ordered with how it was create above this
-        rng = np.random.default_rng(args.seed)
-        indices = rng.permutation(len(X_test))
-        X_test = X_test[indices]
-        y_test = y_test[indices]
-        test_paths = test_paths[indices]
-
-        #Checlk the train/test split and print out the number of pure and impure spectra in each
-        print("\n--- Train/Test Check ---")
-        print("Pure train:", len(X_pure_train))
-        print("Total train:", len(X_train))
-
-        print("Pure test:", len(X_pure_test))
-        print("Impure test:", len(X_impure_test))
-        print("Total test:", len(X_test))
-
-        print("Total used:", len(X_train) + len(X_test), "\n")
+            X_impure_test = impure_spectra
+            impure_paths_test = impure_paths
 
 
+            X_train = X_pure_train
+            
+            X_test = np.vstack((X_pure_test, 
+                                X_impure_test
+                                ))
+            y_test = np.concatenate((
+                np.ones(len(X_pure_test), dtype=int),
+                -np.ones(len(X_impure_test), dtype=int)
+                                    ))
+            test_paths = np.concatenate((pure_paths_test,
+                                        impure_paths_test
+                                        ))
 
-    exp = AnomalyDetectionExperiment()
+            #Shuffles the test set so it is not ordered with how it was create above this
+            rng = np.random.default_rng(args.seed)
+            indices = rng.permutation(len(X_test))
+            X_test = X_test[indices]
+            y_test = y_test[indices]
+            test_paths = test_paths[indices]
+
+            #Checlk the train/test split and print out the number of pure and impure spectra in each
+            print("\n--- Train/Test Check ---")
+            print("Pure train:", len(X_pure_train))
+            print("Total train:", len(X_train))
+
+            print("Pure test:", len(X_pure_test))
+            print("Impure test:", len(X_impure_test))
+            print("Total test:", len(X_test))
+
+            print("Total used:", len(X_train) + len(X_test), "\n")
+
+
+
+ 
 
     print(f"Running experiment with model={args.model}")
     #result = exp.run(X_train, X_test, model_name=args.model)
@@ -169,13 +169,25 @@ def main(argv: Optional[list[str]] = None) -> int:
         }
     else:
         model_params = {}
-
-    result = exp.run(
-    X_train,
-    X_test,
-    model_name=args.model,
-    model_params=model_params,
-    y_test=y_test 
+    #No longer only using the unsupervised method
+    if is_supervised:
+        exp = SupervisedAnomalyDetectionExperiment()
+        result = exp.run(
+            X_train,
+            y_train,
+            X_test,
+            model_name=args.model,
+            model_params=model_params,
+            y_test=y_test
+        )
+    else:
+        exp = AnomalyDetectionExperiment()
+        result = exp.run(
+        X_train,
+        X_test,
+        model_name=args.model,
+        model_params=model_params,
+        y_test=y_test 
 )
     save_prediction_results(file_paths = test_paths,
                             y_true = y_test,
