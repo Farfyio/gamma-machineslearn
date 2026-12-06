@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Optional
 
 import numpy as np
+import json
+
 
 
 def plot_anomaly_scores(scores: np.ndarray, threshold: Optional[float] = None, ax=None):
@@ -60,3 +62,18 @@ def save_prediction_results(
     })
 
     results.to_csv(output_path, index=False)
+
+def save_metrics(metrics, output_path):
+    """Save experimeine tevalaution metrics to a JSON file"""
+
+    serilizable_metrics = {}
+
+    for name, value in metrics.items():
+        if isinstance(value, np.ndarray):
+            serilizable_metrics[name] = value.tolist()
+        elif isinstance(value, np.generic):
+            serilizable_metrics[name] = value.item()
+        else:
+            serilizable_metrics[name] = value
+    with open(output_path, "w", encoding = "utf-8") as file:
+        json.dump(serilizable_metrics, file, indent = 4)

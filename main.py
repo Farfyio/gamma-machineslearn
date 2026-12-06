@@ -2,14 +2,17 @@ from __future__ import annotations
 import argparse
 from typing import Optional
 import numpy as np
+from pathlib import Path
 from numpy.ma import exp
 from sklearn.model_selection import train_test_split
 
 #from experimental_validation import X_pure_train
 from gamma_machineslearn import AnomalyDetectionExperiment
 from gamma_machineslearn import SupervisedAnomalyDetectionExperiment
-from gamma_machineslearn.visualization import save_confusion_matrix, save_prediction_results
+from gamma_machineslearn.visualization import save_confusion_matrix, save_prediction_results, save_metrics
 from gamma_machineslearn.data import load_csv, load_spectra_directory
+
+
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -46,6 +49,10 @@ def main(argv: Optional[list[str]] = None) -> int:
 
 
     args = parser.parse_args(argv)
+
+    output_dir = Path("output") / args.model / args.run_name
+    output_dir.mkdir(parents=True, exist_ok=True)
+
     supervised_models = {"logistic_regression", "xgboost"}
     is_supervised = args.model in supervised_models
 
@@ -192,15 +199,20 @@ def main(argv: Optional[list[str]] = None) -> int:
     save_prediction_results(file_paths = test_paths,
                             y_true = y_test,
                             predictions = result["predictions"],
-                            output_path = f"prediction_results_{args.model}_{args.run_name}.csv"
+                            output_path = output_dir / f"predictions_{args.model}_{args.run_name}.csv"
                             )
     if y_test is not None:
         save_confusion_matrix(
             result["metrics"]["confusion_matrix"],
             title=f"Confusion Matrix ({args.model})",
-            output_path=f"confusion_matrix_{args.model}_{args.run_name}.png"
+            output_path= output_dir / f"confusion_matrix_{args.model}_{args.run_name}.png"
         )
     
+
+    save_metrics(
+        result["metrics"],
+        output_path=output_dir / f"metrics_{args.model}_{args.run_name}.json"
+    )
 
     print("Metrics:")
     for k, v in result["metrics"].items():
