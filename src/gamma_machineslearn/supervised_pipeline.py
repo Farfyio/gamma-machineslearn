@@ -33,4 +33,20 @@ class SupervisedAnomalyDetectionExperiment:
         # Train the model on the training data, with the 0 and 1 classifiers
         y_train_binary = np.where(y_train == 1, 1, 0)
         model.fit(x_train_transformed, y_train_binary)
-        
+
+        #These two will make sure that the predictions are in the right format for the evaluation metrics
+        binary_prediction = model.predict(x_test_transformed)
+        predictions = np.where(binary_prediction == 1, -1, 1)
+
+        #These will evaulate the predictions and return the metrics
+        metrics = evaluate_predictions(predictions=predictions,
+                                        y_true=y_test)
+
+        return{
+            "model": model,
+            "predictions": predictions,
+            "metrics": metrics,
+            "x_train_transformed": x_train_transformed,
+            "x_test_transformed": x_test_transformed,
+        }
+
