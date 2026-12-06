@@ -18,7 +18,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     "-m",
     "--model",
     default="one_class_svm",
-    choices=["one_class_svm", "isolation_forest", "sgd_one_class_svm", "xgboost"],
+    choices=["one_class_svm", 
+             "isolation_forest", 
+             "sgd_one_class_svm", 
+             "logistic_regression",
+             "xgboost"],
     help="Anomaly detection model to run"
 )
     parser.add_argument(
@@ -42,6 +46,8 @@ def main(argv: Optional[list[str]] = None) -> int:
 
 
     args = parser.parse_args(argv)
+    supervised_models = {"logistic_regression", "xgboost"}
+    is_supervised = args.model in supervised_models
 
     if args.seed:
         np.random.seed(args.seed)
@@ -56,6 +62,26 @@ def main(argv: Optional[list[str]] = None) -> int:
 
         print("Pure spectra:", np.sum(y==1))
         print("Impure spectra:", np.sum(y==-1))
+        if is_supervised:
+            X_train, X_test, y_train, y_test, train_paths, test_paths = train_test_split(
+                X,
+                y,
+                data_names,
+                test_size=0.2,
+                random_state=args.seed,
+                shuffle=True,
+                stratify=y
+            )
+            print("\n--- Supervised Train/Test Check ---")
+            print("Total train:", len(X_train))
+            print("Total test:", len(X_test))
+            print("Pure train:", np.sum(y_train == 1))
+            print("Impure train:", np.sum(y_train == -1))
+            print("Pure test:", np.sum(y_test == 1))
+            print("Impure test:", np.sum(y_test == -1))
+        else:
+
+
         #Sepeerate the two sides
         pure_spectra = X[y == 1]
         impure_spectra = X[y == -1]
