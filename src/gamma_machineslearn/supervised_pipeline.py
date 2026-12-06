@@ -31,7 +31,7 @@ class SupervisedAnomalyDetectionExperiment:
         model = self.model_factory.create(model_name, **model_params)
         print(f"Running experiment with model: {model}")
         # Train the model on the training data, with the 0 and 1 classifiers
-        y_train_binary = np.where(y_train == 1, 1, 0)
+        y_train_binary = np.where(y_train == -1, 1, 0)
         model.fit(x_train_transformed, y_train_binary)
 
         #These two will make sure that the predictions are in the right format for the evaluation metrics

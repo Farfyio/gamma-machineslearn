@@ -9,10 +9,15 @@ from typing import Callable, Dict, Protocol
 class EstimatorFactory(Protocol):
     def __call__(self, **kwargs): ...
 
-
+#Unsupervised models are imported here
 from .isolation_forest import isolation_forest_factory
 from .one_class_svm import one_class_svm_factory
 from .SGD_one_class_svm import sgd_one_class_svm_factory
+
+#Supervsied models are imported here
+from .XGBoost import xgboost_factory
+
+
 '''
 The ModelFactory class, storesa dictionary of model names
  and their corresponding factory functions.
@@ -25,12 +30,13 @@ class ModelFactory:
 
     def __post_init__(self) -> None:
         if not self._registry:
+            #Unsupervised models are registered here
             self.register("one_class_svm", one_class_svm_factory)
-            
             self.register("isolation_forest", isolation_forest_factory)
-
             self.register("sgd_one_class_svm", sgd_one_class_svm_factory)
-            
+            #Supervised models are registered here
+            self.register("xgboost", xgboost_factory)
+
         #the register functionaddsa  model to the registry dicitonary
     def register(self, name: str, builder: EstimatorFactory) -> None:
         """Register a model constructor for future experimentation."""
