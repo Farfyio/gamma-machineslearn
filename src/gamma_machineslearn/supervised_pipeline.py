@@ -19,16 +19,18 @@ class SupervisedAnomalyDetectionExperiment:
         model_name,
         model_params = None,
         y_test = None,
-    ): model_params = model_params or {}
+    ):
+        model_params = model_params or {}
+        x_train = np.asarray(x_train)
+        y_train = np.asarray(y_train)
+        x_test = np.asarray(x_test)
 
-    x_train = np.asarray(x_train)
-    y_train = np.asarray(y_train)
-    x_test = np.asarray(x_test)
+        x_train_transformed = self.preprocessor.fit_transform(x_train)
+        x_test_transformed = self.preprocessor.transform(x_test)
 
-    x_train_transformed = self.preprocessor.fit_transform(x_train)
-    x_test_transformed = self.preprocessor.transform(x_test)
-
-    model = self.model_factory.create(model_name, **model_params)
-    print(f"Running experiment with model: {model}")
-    # Train the model on the training data, with the 0 and 1 classifiers
-    y_train_binary = np.where()
+        model = self.model_factory.create(model_name, **model_params)
+        print(f"Running experiment with model: {model}")
+        # Train the model on the training data, with the 0 and 1 classifiers
+        y_train_binary = np.where(y_train == 1, 1, 0)
+        model.fit(x_train_transformed, y_train_binary)
+        
