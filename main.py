@@ -50,7 +50,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     args = parser.parse_args(argv)
 
-    output_dir = Path("output") / args.model / args.run_name
+    output_dir = Path("outputs") / args.model / args.run_name
     output_dir.mkdir(parents=True, exist_ok=True)
 
     supervised_models = {"logistic_regression", "xgboost"}
