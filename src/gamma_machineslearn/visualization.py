@@ -77,3 +77,22 @@ def save_metrics(metrics, output_path):
             serilizable_metrics[name] = value
     with open(output_path, "w", encoding = "utf-8") as file:
         json.dump(serilizable_metrics, file, indent = 4)
+
+def save_xgboost_feature_importance(model, output_path, top_n=20):
+    """Save a plot of the most importatn XGBoost features"""
+    import matplotlib.pyplot as plt
+    from xgboost import plot_importance
+
+    fig, ax = plt.subplots(figsize = (9, 7))
+
+    plot_importance(
+        model, ax = ax, 
+        importancee_type = "gain", 
+        max_num_features = top_n,
+        show_values = False
+    )
+
+    ax.set_title("XGBoost Feature Importance")
+    fig.tight_layout()
+    fig.savefig(output_path, dpi = 300)
+    plt.close(fig)
